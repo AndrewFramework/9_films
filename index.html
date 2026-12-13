@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Викторина по педагогическим фильмам</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-anim" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<main class="wrap">
+
+  <!-- Экран 1: форма -->
+  <section id="scr-form" class="screen">
+    <div class="logo">🎓</div>
+    <h1>Викторина по педагогическим фильмам</h1>
+    <p class="sub">9 фильмов &middot; 450 вопросов &middot; 1 попытка на блок</p>
+    <div class="card">
+      <h2>Представьтесь</h2>
+      <form id="form-start" autocomplete="off">
+        <label>Фамилия <span class="req">*</span>
+          <input type="text" name="family" maxlength="80" required>
+        </label>
+        <label>Имя <span class="req">*</span>
+          <input type="text" name="name" maxlength="80" required>
+        </label>
+        <label>Отчество (необязательно)
+          <input type="text" name="otchestvo" maxlength="80">
+        </label>
+        <label>Институт или факультет <span class="req">*</span>
+          <input type="text" name="inst" maxlength="80" required>
+        </label>
+        <label>Академическая группа <span class="req">*</span>
+          <input type="text" name="group" maxlength="80" required>
+        </label>
+        <p class="hint">На выполнение заданий каждого блока — одна попытка.
+           Повторно пройти тот же блок нельзя. Нужен интернет.</p>
+      <button type="submit" class="btn pulse">Продолжить</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Экран 2: выбор фильма -->
+  <section id="scr-films" class="screen hidden">
+    <h1>Выбор фильма</h1>
+    <p class="sub" id="whoami"></p>
+    <div id="film-list"></div>
+    <button id="btn-retry-send" class="btn hidden"></button>
+    <button id="btn-change-user" class="btn ghost">Сменить участника</button>
+  </section>
+
+  <!-- Экран 3: вопрос -->
+  <section id="scr-quiz" class="screen hidden">
+    <p class="film-caption" id="q-film"></p>
+    <div class="card">
+      <p class="progress">Вопрос <b id="q-num"></b> из <span id="q-total"></span>
+        <span class="badge" id="q-type"></span>
+        <span class="badge score" id="q-score"></span>
+      </p>
+      <div class="timer-ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ring" cx="60" cy="60" r="52"/>
+        </svg>
+        <span id="t-sec">30</span>
+      </div>
+      <div class="qtext" id="q-text"></div>
+      <input type="text" id="answer" autocomplete="off" autocapitalize="off"
+             spellcheck="false" placeholder="Ваш ответ:">
+      <p class="hint" id="q-hint"></p>
+      <button id="btn-answer" class="btn pulse">Ответить</button>
+    </div>
+  </section>
+
+  <!-- Экран 4: вердикт -->
+  <section id="scr-fb" class="screen hidden">
+    <p class="film-caption" id="fb-film"></p>
+    <div class="card">
+      <div class="fb-icon" id="fb-icon"></div>
+      <div class="fb-verdict" id="fb-verdict"></div>
+      <div class="qtext" id="fb-q"></div>
+      <p id="fb-given"></p>
+      <p><b>Верный ответ:</b> <span class="correct" id="fb-correct"></span></p>
+      <button id="btn-next" class="btn pulse">Следующий вопрос</button>
+    </div>
+  </section>
+
+  <!-- Экран 5: отправка на сервер -->
+  <section id="scr-sending" class="screen hidden">
+    <div class="card sending">
+      <div class="spinner"></div>
+      <p>Сохраняем ваш результат...</p>
+    </div>
+  </section>
+
+  <!-- Экран 6: результат участника -->
+  <section id="scr-result" class="screen hidden">
+    <div class="card">
+      <h2 id="res-film"></h2>
+      <p class="sub" id="res-who"></p>
+      <div class="res-big" id="res-score"></div>
+      <canvas id="confetti" width="0" height="0"></canvas>
+      <p id="res-meta"></p>
+      <p class="note">Это ваш личный результат. Повторное прохождение недоступно.</p>
+      <button id="send-retry" class="btn hidden">Отправить ещё раз</button>
+      <button id="btn-to-films" class="btn ghost">Выбрать другой фильм</button>
+    </div>
+  </section>
+
+  <!-- Экран 7: блок уже пройден -->
+  <section id="scr-already" class="screen hidden">
+    <div class="card">
+      <h2 id="al-film"></h2>
+      <div class="res-big" id="al-score"></div>
+      <p id="al-time"></p>
+      <p class="note">На каждый блок — одна попытка. Повторно пройти этот блок нельзя.
+         Ваш результат уже сохранён.</p>
+      <button id="btn-al-back" class="btn ghost">К выбору фильмов</button>
+    </div>
+  </section>
+
+  <!-- Экран 8: сайт не настроен (пустой APP_URL) -->
+  <section id="scr-setup" class="screen hidden">
+    <div class="card">
+      <h2>Викторина ещё не подключена к приёмнику результатов</h2>
+      <p>Сайт работает, но результаты пока некуда отправлять. Владельцу:
+         откройте <b>ИНСТРУКЦИЯ.txt</b>, выполните шаги 2–3 (создание приёмника)
+         и 5 (вставка адреса в config.js), затем обновите страницу.</p>
+    </div>
+  </section>
+
+</main>
+
+<button id="btn-sound" class="sound-toggle" title="Звук вкл/выкл">🔊</button>
+
+<script src="data.js"></script>
+<script src="fx.js"></script>
+<script src="config.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
