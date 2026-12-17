@@ -56,6 +56,9 @@ function checkAnswer(given, correct) {
   const g = normAnswer(given), c = normAnswer(correct);
   if (!g) return false;
   if (g === c) return true;
+  // чисто цифровой ответ — только точное совпадение: одна «опечатка» в цифрах
+  // даёт другой ответ (экспертиза: 435 vs 432, 3 vs 4 показывали как «верный»)
+  if (/^\d+$/.test(c) && /^\d+$/.test(g)) return false;
   const lim = Math.max(g.length, c.length) <= 12 ? 1 : 2;
   return g.length <= 40 && c.length <= 40 && lev(g, c) <= lim;
 }
